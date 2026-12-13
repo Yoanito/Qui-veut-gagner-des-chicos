@@ -1,0 +1,89 @@
+{
+  "type": "qui-veut-gagner-des-chicos/questions",
+  "version": 1,
+  "title": "Exemple — Quiz de Noël",
+  "categories": [
+    {
+      "id": "cat-noel",
+      "name": "Traditions de Noël",
+      "color": "#e63946",
+      "font": "Georgia, 'Times New Roman', serif"
+    },
+    {
+      "id": "cat-cine",
+      "name": "Cinéma",
+      "color": "#4cc9f0",
+      "font": "Impact, 'Arial Black', sans-serif"
+    },
+    {
+      "id": "cat-cuisine",
+      "name": "Cuisine",
+      "color": "#f5b301",
+      "font": "'Comic Sans MS', 'Segoe Print', 'Bradley Hand', cursive"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "categoryId": "cat-noel",
+      "text": "Dans quel pays la tradition du sapin de Noël décoré serait-elle née ?",
+      "choices": [
+        "Allemagne / Alsace",
+        "Italie",
+        "Canada",
+        "Japon"
+      ],
+      "correctIndex": 0,
+      "points": 1
+    },
+    {
+      "id": "q2",
+      "categoryId": "cat-cuisine",
+      "text": "Combien de desserts compte la tradition provençale de Noël ?",
+      "choices": [
+        "3",
+        "7",
+        "13",
+        "24"
+      ],
+      "correctIndex": 2,
+      "points": 2
+    },
+    {
+      "id": "q3",
+      "categoryId": "cat-cine",
+      "text": "Dans « Maman, j’ai raté l’avion », dans quelle ville part la famille ?",
+      "choices": [
+        "Londres",
+        "Paris",
+        "Rome"
+      ],
+      "correctIndex": 1,
+      "points": 2
+    },
+    {
+      "id": "q4",
+      "categoryId": "cat-noel",
+      "text": "Combien de rennes tirent traditionnellement le traîneau du Père Noël (sans compter Rudolph) ?",
+      "choices": [
+        "6",
+        "8",
+        "10",
+        "12",
+        "4"
+      ],
+      "correctIndex": 1,
+      "points": 3
+    },
+    {
+      "id": "q5",
+      "text": "Question bonus : quelle est la couleur du costume du Père Noël popularisé au XXe siècle ?",
+      "choices": [
+        "Vert",
+        "Rouge"
+      ],
+      "correctIndex": 1,
+      "points": 5
+    }
+  ]
+}
