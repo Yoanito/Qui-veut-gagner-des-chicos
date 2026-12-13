@@ -1,0 +1,121 @@
+{
+  "type": "qui-veut-gagner-des-chicos/joueurs",
+  "version": 1,
+  "players": [
+    {
+      "id": "p-exemple-1",
+      "name": "Joueur exemple 1",
+      "emoji": "🎅",
+      "color": "#e63946",
+      "jokers": [
+        {
+          "id": "j11",
+          "text": "Quel est ton plat préféré du réveillon ? (selon les autres)",
+          "choices": [
+            "Foie gras",
+            "Bûche",
+            "Huîtres"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "j12",
+          "text": "Combien de cadeaux as-tu ouverts l’an dernier ?",
+          "choices": [
+            "Moins de 3",
+            "3 à 6",
+            "Plus de 6"
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "j13",
+          "text": "Ta chanson de Noël préférée ?",
+          "choices": [
+            "Petit Papa Noël",
+            "All I Want for Christmas",
+            "Vive le vent",
+            "Jingle Bell Rock"
+          ],
+          "correctIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "p-exemple-2",
+      "name": "Joueur exemple 2",
+      "emoji": "🦌",
+      "color": "#4cc9f0",
+      "jokers": [
+        {
+          "id": "j21",
+          "text": "Dans quelle ville es-tu né(e) ?",
+          "choices": [
+            "Lyon",
+            "Marseille",
+            "Lille",
+            "Nantes"
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "j22",
+          "text": "Quel était ton premier métier rêvé ?",
+          "choices": [
+            "Pompier",
+            "Astronaute"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "j23",
+          "text": "Ton film de Noël préféré ?",
+          "choices": [
+            "Le Père Noël est une ordure",
+            "Love Actually",
+            "Elfe"
+          ],
+          "correctIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "p-exemple-3",
+      "name": "Joueur exemple 3",
+      "emoji": "⛄",
+      "color": "#80ed99",
+      "jokers": [
+        {
+          "id": "j31",
+          "text": "Quel animal as-tu eu enfant ?",
+          "choices": [
+            "Chat",
+            "Chien",
+            "Lapin",
+            "Poisson rouge"
+          ],
+          "correctIndex": 3
+        },
+        {
+          "id": "j32",
+          "text": "Ta saison préférée ?",
+          "choices": [
+            "Hiver",
+            "Été"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "j33",
+          "text": "Ton sport favori ?",
+          "choices": [
+            "Ski",
+            "Foot",
+            "Tennis"
+          ],
+          "correctIndex": 0
+        }
+      ]
+    }
+  ]
+}
