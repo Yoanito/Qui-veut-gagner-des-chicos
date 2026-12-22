@@ -32,10 +32,14 @@ servie avec `npm run preview`).
    - les joueurs écrivent sur leur ardoise, on les révèle ;
    - **Révéler la réponse** → la bonne proposition s'allume ;
    - **Correction** : cliquer sur chaque joueur qui a juste ;
-   - **Jokers** : sélectionner les joueurs qui utilisent un joker (pas possible pendant un joker) ;
+   - **Jokers** : sélectionner les joueurs qui utilisent un joker (pas possible pendant un joker). Un 2e clic sur
+     un joueur choisit son joker spécial s'il en a un, un 3e clic annule ;
    - les jokers s'enchaînent : annonce du joueur, sa question personnelle, réponse, puis **Joker réussi / raté** ;
    - **Résultats** de la question avec les points gagnés.
-3. **Classement final** avec podium (en cas d'égalité, l'application le signale : question subsidiaire à l'oral).
+3. **Joker spécial** (optionnel, réglé dans la suite de questions) : à N questions de la fin (5 par défaut), un écran
+   annonce que tout le monde reçoit un joker spécial sur un thème. Il se joue comme un joker classique (mêmes règles
+   de points) mais sa question est tirée d'une réserve commune au thème, chaque joueur recevant une question différente.
+4. **Classement final** avec podium (en cas d'égalité, l'application le signale : question subsidiaire à l'oral).
 
 ### Règles de points
 
@@ -54,7 +58,7 @@ servie avec `npm run preview`).
 | ------------------------------- | --------------------------------------------------- |
 | Espace / Entrée / → / Page suiv | étape suivante (compatible télécommande de présentation) |
 | Retour arrière / ← / Ctrl+Z     | annuler la dernière action                          |
-| 1 … 9                           | cocher le joueur n° (correction et choix des jokers) |
+| 1 … 9                           | cocher le joueur n° (correction ; choix des jokers : joker → joker spécial → aucun) |
 | O / N                           | joker réussi / raté                                 |
 | F                               | plein écran                                         |
 | S                               | masquer / afficher les scores                       |
@@ -70,7 +74,8 @@ l'accueil propose **Reprendre** exactement là où vous en étiez.
 
 - **Éditeur de questions** : plusieurs suites de questions, chacune avec ses catégories (couleur, police, image de
   fond) et ses questions (énoncé, nombre de propositions libre, bonne réponse, valeur en points, image optionnelle).
-  Bouton 👁 pour un aperçu tel qu'à la télé. **Exporter / Importer en JSON** pour sauvegarder ou modifier sur place.
+  Bouton 👁 pour un aperçu tel qu'à la télé. Section **Joker spécial** : thème, à combien de questions de la fin il
+  est distribué, nombre par joueur et réserve de questions du thème (prévoir au moins une question par joueur). **Exporter / Importer en JSON** pour sauvegarder ou modifier sur place.
 - **Joueurs & jokers** : profils (nom, avatar, couleur) avec leurs questions joker personnelles, utilisées dans l'ordre
   (l'animateur peut en choisir une autre au moment du joker, ou faire le joker à l'oral). Export / import JSON.
 
@@ -94,7 +99,11 @@ Deux possibilités :
   ],
   "questions": [
     { "id": "q1", "categoryId": "cine", "text": "…", "choices": ["…", "…", "…"], "correctIndex": 0, "points": 2 }
-  ]
+  ],
+  "specialJoker": {
+    "enabled": true, "theme": "Harry Potter", "questionsBeforeEnd": 5, "count": 1,
+    "questions": [{ "id": "s1", "text": "…", "choices": ["…", "…"], "correctIndex": 1 }]
+  }
 }
 ```
 
@@ -108,7 +117,6 @@ Les joueurs : `{ "type": "qui-veut-gagner-des-chicos/joueurs", "version": 1, "pl
 - `src/screens/` — accueil, mise en place, éditeurs, écran de jeu
 - `src/components/` — affichage plateau d'une question, formulaires
 
-Les jokers possédés sont des « jetons » typés (`JokerToken.type`), pour pouvoir ajouter plus tard des jokers
-regagnés en cours de partie.
+Les jokers possédés sont des « jetons » typés (`JokerToken.type` : `standard` ou `special`).
 
 Stack : Vite + React + TypeScript, aucune dépendance en ligne à l'exécution.

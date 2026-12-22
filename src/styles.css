@@ -1286,3 +1286,65 @@ input[type='color'] {
 .player-form > .btn {
   align-self: flex-start;
 }
+
+/* ---------- Joker spécial ---------- */
+
+.special-panel {
+  border-color: #2ec4b6;
+}
+.special-panel h3 {
+  color: #2ec4b6;
+}
+.qstage.special {
+  --gold: #a8fff4;
+}
+.qstage.special .qbox,
+.qstage.special .choice:not(.correct) {
+  background: linear-gradient(180deg, #0f7a72 0%, #053a3a 55%, #0a5a55 100%);
+}
+.joker-header.special {
+  background: color-mix(in srgb, var(--pc) 30%, #138f85);
+}
+.joker-splash.special .joker-word {
+  background: linear-gradient(180deg, #fff, #7ff5e8 45%, #2ec4b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(46, 196, 182, 0.9));
+  font-size: 16vh;
+  text-align: center;
+}
+.special-sub {
+  font-size: 4vh;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.special-theme {
+  font-size: 5vh;
+  font-weight: 800;
+  color: #7ff5e8;
+  text-shadow: 0 2px 0 #000;
+}
+.special-players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1vh 1vw;
+  max-width: 90vw;
+}
+.pcard.special.active:not(.ok):not(.ko) {
+  border-color: #2ec4b6;
+  background: rgba(46, 196, 182, 0.3);
+  box-shadow: 0 0 25px rgba(46, 196, 182, 0.6);
+}
+.pcard-tag.special {
+  background: #138f85;
+}
+.joker-icon.special {
+  color: #7ff5e8;
+  font-weight: 900;
+  text-shadow: 0 0 6px #2ec4b6;
+}
+.special-panel > .row.wrap {
+  gap: 0.6rem 1.8rem;
+}

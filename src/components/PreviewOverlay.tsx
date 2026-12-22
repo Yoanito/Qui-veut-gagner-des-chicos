@@ -6,7 +6,7 @@ interface Props {
   question: ChoiceQuestion;
   category?: Category;
   header?: ReactNode;
-  variant?: 'normal' | 'joker';
+  variant?: 'normal' | 'joker' | 'special';
   onClose: () => void;
 }
 

@@ -85,5 +85,53 @@
       "correctIndex": 1,
       "points": 5
     }
-  ]
+  ],
+  "specialJoker": {
+    "enabled": true,
+    "theme": "Les dessins animés",
+    "questionsBeforeEnd": 2,
+    "count": 1,
+    "questions": [
+      {
+        "id": "sj1",
+        "text": "Comment s’appelle le bonhomme de neige de « La Reine des neiges » ?",
+        "choices": [
+          "Olaf",
+          "Sven",
+          "Kristoff"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "sj2",
+        "text": "Dans quel film Disney entend-on « Hakuna Matata » ?",
+        "choices": [
+          "Aladdin",
+          "Le Roi lion",
+          "Tarzan",
+          "Mulan"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "sj3",
+        "text": "Quelle est la couleur du nez de Rudolph ?",
+        "choices": [
+          "Rouge",
+          "Bleu"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "sj4",
+        "text": "Comment s’appelle le cow-boy de « Toy Story » ?",
+        "choices": [
+          "Buzz",
+          "Woody",
+          "Jessie"
+        ],
+        "correctIndex": 1
+      }
+    ]
+  }
 }
