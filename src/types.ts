@@ -34,13 +34,32 @@ export interface Category {
   backgroundImage?: string;
 }
 
+/**
+ * Joker spécial : distribué à tous les joueurs à N questions de la fin,
+ * avec des questions sur un thème commun (réserve partagée).
+ */
+export interface SpecialJokerConfig {
+  enabled: boolean;
+  /** Thème annoncé, ex. « Harry Potter ». */
+  theme: string;
+  /** Distribué avant la question située à ce nombre de questions de la fin (5 → les 5 dernières). */
+  questionsBeforeEnd: number;
+  /** Nombre de jokers spéciaux donnés à chaque joueur. */
+  count: number;
+  /** Réserve de questions du thème, tirées dans l'ordre. */
+  questions: JokerQuestion[];
+}
+
 export interface QuestionSet {
   id: string;
   title: string;
   categories: Category[];
   questions: Question[];
+  specialJoker?: SpecialJokerConfig;
   updatedAt: number;
 }
+
+export type JokerType = 'standard' | 'special';
 
 export interface PlayerProfile {
   id: string;
@@ -61,7 +80,7 @@ export interface PlayerProfile {
  */
 export interface JokerToken {
   id: string;
-  type: string;
+  type: JokerType;
   /** Provenance du joker : 'depart' ou un identifiant de question/événement. */
   source: string;
   /** Question de la partie sur laquelle il a été utilisé. */
@@ -83,6 +102,7 @@ export type Phase =
   | 'question' // question affichée, propositions révélées une à une
   | 'answer' // bonne réponse révélée
   | 'grading' // l'animateur coche les joueurs qui ont juste
+  | 'specialAward' // annonce : tout le monde reçoit un joker spécial
   | 'jokerSelect' // l'animateur choisit qui utilise un joker
   | 'jokerIntro' // annonce du joker du joueur
   | 'jokerQuestion' // question joker affichée
@@ -94,6 +114,7 @@ export interface PlayerRoundResult {
   playerId: string;
   correct: boolean;
   usedJoker: boolean;
+  jokerType?: JokerType;
   jokerQuestionId?: string;
   jokerSuccess?: boolean;
   points: number;
@@ -112,10 +133,16 @@ export interface GameProgress {
   revealed: number;
   correct: Record<string, boolean>;
   jokerPlayers: string[];
+  /** Type de joker joué par chaque joueur sélectionné (standard par défaut). */
+  jokerTypeFor?: Record<string, JokerType>;
   jokerCursor: number;
   jokerQuestionFor: Record<string, string | null>;
   jokerSuccess: Record<string, boolean>;
   history: RoundResult[];
+  /** Les jokers spéciaux ont-ils déjà été distribués ? */
+  specialAwarded?: boolean;
+  /** Questions de la réserve spéciale déjà posées. */
+  usedSpecialQuestionIds?: string[];
 }
 
 export interface GameState {

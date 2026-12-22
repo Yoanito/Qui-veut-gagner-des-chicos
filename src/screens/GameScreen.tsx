@@ -5,7 +5,9 @@ import {
   canAdvance,
   currentJokerPlayer,
   currentJokerQuestion,
+  currentJokerType,
   currentQuestion,
+  jokerQuestionPool,
   ranking,
   type GameAction,
 } from '../game';
@@ -33,6 +35,9 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
   const category = set.categories.find((c) => c.id === q?.categoryId);
   const jokerPlayer = currentJokerPlayer(game);
   const jokerQuestion = currentJokerQuestion(game);
+  const jokerIsSpecial = currentJokerType(game) === 'special';
+  const special = set.specialJoker;
+  const jokerWord = jokerIsSpecial ? 'JOKER SPÉCIAL' : 'JOKER';
   const [hideScores, setHideScores] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [adjusting, setAdjusting] = useState(false);
@@ -88,6 +93,28 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
     center = <FinalRanking players={p.players} />;
   } else if (!q) {
     center = <p>Aucune question.</p>;
+  } else if (p.phase === 'specialAward') {
+    const remaining = set.questions.length - p.qIndex;
+    const count = special?.count ?? 1;
+    center = (
+      <div className="joker-splash special" style={{ '--pc': '#2ec4b6' } as CSSProperties}>
+        <div className="special-sub">Tout le monde reçoit</div>
+        <div className="joker-word">{count > 1 ? `${count} JOKERS SPÉCIAUX` : 'JOKER SPÉCIAL'}</div>
+        {special?.theme && <div className="special-theme">Thème : {special.theme}</div>}
+        <div className="joker-base">
+          À jouer sur {remaining > 1 ? `les ${remaining} dernières questions` : 'la dernière question'} · mêmes
+          règles qu’un joker
+        </div>
+        <div className="special-players">
+          {p.players.map((pl) => (
+            <span key={pl.id} className="score-chip" style={{ '--pc': pl.color } as CSSProperties}>
+              {pl.emoji} {pl.name} <JokerIcons player={pl} />
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+    mainLabel = `Question ${p.qIndex + 1}`;
   } else if (p.phase === 'question' || p.phase === 'answer') {
     center = (
       <QuestionStage
@@ -124,13 +151,14 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
               const left = availableTokens(pl).length;
               const isCorrect = !!p.correct[pl.id];
               const usingJoker = p.jokerPlayers.includes(pl.id);
+              const usingSpecial = usingJoker && p.jokerTypeFor?.[pl.id] === 'special';
               const disabled = !grading && left === 0;
               const active = grading ? isCorrect : usingJoker;
               return (
                 <button
                   key={pl.id}
                   disabled={disabled}
-                  className={`pcard ${active ? 'active' : ''} ${grading ? (isCorrect ? 'ok' : 'ko') : ''}`}
+                  className={`pcard ${active ? 'active' : ''} ${usingSpecial ? 'special' : ''} ${grading ? (isCorrect ? 'ok' : 'ko') : ''}`}
                   style={{ '--pc': pl.color } as CSSProperties}
                   onClick={() =>
                     dispatch({ type: grading ? 'toggleCorrect' : 'toggleJokerPlayer', playerId: pl.id })
@@ -146,8 +174,12 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
                       <span className={`pcard-status small ${isCorrect ? 'txt-ok' : 'txt-ko'}`}>
                         {isCorrect ? 'Juste' : 'Faux'}
                       </span>
-                      <JokerIcons player={pl} highlight={usingJoker} />
-                      {usingJoker && <span className="pcard-tag">JOKER</span>}
+                      <JokerIcons player={pl} highlight={usingJoker ? (usingSpecial ? 'special' : 'standard') : undefined} />
+                      {usingJoker && (
+                        <span className={`pcard-tag ${usingSpecial ? 'special' : ''}`}>
+                          {usingSpecial ? '✦ JOKER SPÉCIAL' : 'JOKER'}
+                        </span>
+                      )}
                     </>
                   )}
                 </button>
@@ -165,6 +197,8 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
             </div>
           ) : (
             <p className="muted center small">
+              {p.players.some((pl) => availableTokens(pl, 'special').length > 0) &&
+                'Cliquer à nouveau sur un joueur pour son joker spécial · '}
               Juste + joker réussi = ×{JOKER_MULTIPLIER} · Juste + joker raté = 0 · Faux + joker réussi = les points
             </p>
           )}
@@ -178,8 +212,9 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
         : 'Aucun joker → résultats';
   } else if (p.phase === 'jokerIntro' && jokerPlayer) {
     center = (
-      <div className="joker-splash" style={{ '--pc': jokerPlayer.color } as CSSProperties}>
-        <div className="joker-word">JOKER</div>
+      <div className={`joker-splash ${jokerIsSpecial ? 'special' : ''}`} style={{ '--pc': jokerPlayer.color } as CSSProperties}>
+        <div className="joker-word">{jokerWord}</div>
+        {jokerIsSpecial && special?.theme && <div className="special-theme">Thème : {special.theme}</div>}
         <div className="joker-player">
           <span className="joker-emoji">{jokerPlayer.emoji}</span>
           {jokerPlayer.name}
@@ -200,8 +235,12 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
     mainLabel = p.jokerQuestionFor[jokerPlayer.id] ? 'Afficher la question joker' : 'Joker à l’oral';
   } else if ((p.phase === 'jokerQuestion' || p.phase === 'jokerAnswer') && jokerPlayer) {
     const jheader = (
-      <div className="q-counter joker-header" style={{ '--pc': jokerPlayer.color } as CSSProperties}>
-        🃏 Joker de {jokerPlayer.emoji} {jokerPlayer.name}
+      <div
+        className={`q-counter joker-header ${jokerIsSpecial ? 'special' : ''}`}
+        style={{ '--pc': jokerPlayer.color } as CSSProperties}
+      >
+        {jokerIsSpecial ? `✦ Joker spécial${special?.theme ? ` · ${special.theme}` : ''}` : '🃏 Joker'} de{' '}
+        {jokerPlayer.emoji} {jokerPlayer.name}
       </div>
     );
     center = jokerQuestion ? (
@@ -210,11 +249,11 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
         revealed={p.revealed}
         showAnswer={p.phase === 'jokerAnswer'}
         header={jheader}
-        variant="joker"
+        variant={jokerIsSpecial ? 'special' : 'joker'}
       />
     ) : (
-      <div className="joker-splash" style={{ '--pc': jokerPlayer.color } as CSSProperties}>
-        <div className="joker-word">JOKER</div>
+      <div className={`joker-splash ${jokerIsSpecial ? 'special' : ''}`} style={{ '--pc': jokerPlayer.color } as CSSProperties}>
+        <div className="joker-word">{jokerWord}</div>
         <div className="joker-player">
           <span className="joker-emoji">{jokerPlayer.emoji}</span>
           {jokerPlayer.name}
@@ -238,7 +277,8 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
           {round?.results.map((r) => {
             const pl = p.players.find((x) => x.id === r.playerId)!;
             let detail = r.correct ? 'Juste' : 'Faux';
-            if (r.usedJoker) detail += ` + joker ${r.jokerSuccess ? 'réussi' : 'raté'}`;
+            if (r.usedJoker)
+              detail += ` + joker${r.jokerType === 'special' ? ' spécial' : ''} ${r.jokerSuccess ? 'réussi' : 'raté'}`;
             if (r.usedJoker && r.correct && r.jokerSuccess) detail += ` (×${JOKER_MULTIPLIER})`;
             return (
               <div
@@ -289,13 +329,11 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
               })
             }
           >
-            {jokerPlayer.personalJokers
-              .filter((j) => !jokerPlayer.usedJokerQuestionIds.includes(j.id))
-              .map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.text.slice(0, 60) || '(sans énoncé)'}
-                </option>
-              ))}
+            {jokerQuestionPool(game, jokerPlayer.id).map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.text.slice(0, 60) || '(sans énoncé)'}
+              </option>
+            ))}
             <option value="">— Joker à l’oral —</option>
           </select>
         )}
@@ -393,16 +431,17 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
   );
 }
 
-function JokerIcons({ player, highlight }: { player: GamePlayer; highlight?: boolean }) {
+function JokerIcons({ player, highlight }: { player: GamePlayer; highlight?: 'standard' | 'special' }) {
   const left = availableTokens(player).length;
+  const pending = highlight ? availableTokens(player, highlight)[0]?.id : undefined;
   return (
     <span className="joker-icons" title={`${left} joker(s) restant(s)`}>
-      {player.tokens.map((t, i) => (
+      {player.tokens.map((t) => (
         <span
           key={t.id}
-          className={`joker-icon ${t.usedOnQuestionId ? 'used' : ''} ${highlight && i === player.tokens.findIndex((x) => !x.usedOnQuestionId) ? 'pending' : ''}`}
+          className={`joker-icon ${t.type} ${t.usedOnQuestionId ? 'used' : ''} ${t.id === pending ? 'pending' : ''}`}
         >
-          🃏
+          {t.type === 'special' ? '✦' : '🃏'}
         </span>
       ))}
     </span>

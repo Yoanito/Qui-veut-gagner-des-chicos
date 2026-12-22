@@ -3,7 +3,9 @@ import type {
   GamePlayer,
   GameProgress,
   GameState,
+  JokerQuestion,
   JokerToken,
+  JokerType,
   PlayerProfile,
   Question,
   QuestionSet,
@@ -14,8 +16,65 @@ import { uid } from './utils';
 export const DEFAULT_JOKERS = 3;
 const MAX_UNDO = 100;
 
-export function availableTokens(p: GamePlayer): JokerToken[] {
-  return p.tokens.filter((t) => !t.usedOnQuestionId);
+export function availableTokens(p: GamePlayer, type?: JokerType): JokerToken[] {
+  return p.tokens.filter((t) => !t.usedOnQuestionId && (!type || t.type === type));
+}
+
+export const JOKER_TYPES: JokerType[] = ['standard', 'special'];
+
+/**
+ * Index de la question avant laquelle les jokers spéciaux sont distribués
+ * (ex. 10 questions, 5 de la fin → avant la question d'index 5, la 6e),
+ * ou -1 si le joker spécial n'est pas activé.
+ */
+export function specialAwardIndex(set: QuestionSet): number {
+  const sj = set.specialJoker;
+  if (!sj?.enabled || sj.count <= 0 || set.questions.length === 0) return -1;
+  return Math.max(0, set.questions.length - Math.max(1, sj.questionsBeforeEnd));
+}
+
+/** Donne les jokers spéciaux à tous les joueurs et affiche l'annonce. */
+function awardSpecial(p: GameProgress, set: QuestionSet): GameProgress {
+  const count = set.specialJoker?.count ?? 0;
+  return {
+    ...p,
+    phase: 'specialAward',
+    specialAwarded: true,
+    players: p.players.map((pl) => ({
+      ...pl,
+      tokens: [
+        ...pl.tokens,
+        ...Array.from({ length: count }, () => ({
+          id: uid(),
+          type: 'special' as const,
+          source: `special-avant-question-${p.qIndex + 1}`,
+        })),
+      ],
+    })),
+  };
+}
+
+/** Prochaine question non utilisée de la réserve du joker spécial. */
+function nextSpecialQuestionId(set: QuestionSet, excluded: string[]): string | null {
+  const q = set.specialJoker?.questions.find((j) => !excluded.includes(j.id));
+  return q ? q.id : null;
+}
+
+/** Questions joker parmi lesquelles l'animateur peut choisir pour ce joueur. */
+export function jokerQuestionPool(g: GameState, playerId: string): JokerQuestion[] {
+  const p = g.progress;
+  const pl = p.players.find((x) => x.id === playerId);
+  if (!pl) return [];
+  if (p.jokerTypeFor?.[playerId] === 'special') {
+    const used = p.usedSpecialQuestionIds ?? [];
+    const takenByOthers = Object.entries(p.jokerQuestionFor)
+      .filter(([pid, qid]) => pid !== playerId && qid && p.jokerTypeFor?.[pid] === 'special')
+      .map(([, qid]) => qid as string);
+    return (g.set.specialJoker?.questions ?? []).filter(
+      (q) => !used.includes(q.id) && !takenByOthers.includes(q.id),
+    );
+  }
+  return pl.personalJokers.filter((j) => !pl.usedJokerQuestionIds.includes(j.id));
 }
 
 /** Prochaine question joker non utilisée du joueur, ou null s'il n'en a plus. */
@@ -43,24 +102,22 @@ export function createGame(
     personalJokers: structuredClone(pr.jokers),
     usedJokerQuestionIds: [],
   }));
-  return {
-    id: uid(),
-    startedAt: Date.now(),
-    set: structuredClone(set),
-    progress: freshRound({
-      players,
-      qIndex: 0,
-      phase: 'question',
-      revealed: 0,
-      correct: {},
-      jokerPlayers: [],
-      jokerCursor: 0,
-      jokerQuestionFor: {},
-      jokerSuccess: {},
-      history: [],
-    }),
-    undo: [],
-  };
+  let progress = freshRound({
+    players,
+    qIndex: 0,
+    phase: 'question',
+    revealed: 0,
+    correct: {},
+    jokerPlayers: [],
+    jokerCursor: 0,
+    jokerQuestionFor: {},
+    jokerSuccess: {},
+    history: [],
+    specialAwarded: false,
+    usedSpecialQuestionIds: [],
+  });
+  if (specialAwardIndex(set) === 0) progress = awardSpecial(progress, set);
+  return { id: uid(), startedAt: Date.now(), set: structuredClone(set), progress, undo: [] };
 }
 
 function freshRound(p: GameProgress): GameProgress {
@@ -70,6 +127,7 @@ function freshRound(p: GameProgress): GameProgress {
     revealed: 0,
     correct: {},
     jokerPlayers: [],
+    jokerTypeFor: {},
     jokerCursor: 0,
     jokerQuestionFor: {},
     jokerSuccess: {},
@@ -85,11 +143,18 @@ export function currentJokerPlayer(g: GameState): GamePlayer | undefined {
   return g.progress.players.find((p) => p.id === id);
 }
 
-export function currentJokerQuestion(g: GameState) {
+export function currentJokerType(g: GameState): JokerType {
+  const player = currentJokerPlayer(g);
+  return (player && g.progress.jokerTypeFor?.[player.id]) || 'standard';
+}
+
+export function currentJokerQuestion(g: GameState): JokerQuestion | undefined {
   const player = currentJokerPlayer(g);
   if (!player) return undefined;
   const qid = g.progress.jokerQuestionFor[player.id];
-  return player.personalJokers.find((j) => j.id === qid);
+  const pool =
+    currentJokerType(g) === 'special' ? (g.set.specialJoker?.questions ?? []) : player.personalJokers;
+  return pool.find((j) => j.id === qid);
 }
 
 /** Calcule les points de la question pour chaque joueur. */
@@ -104,6 +169,7 @@ export function computeRound(question: Question, p: GameProgress): RoundResult {
         playerId: pl.id,
         correct,
         usedJoker,
+        jokerType: usedJoker ? (p.jokerTypeFor?.[pl.id] ?? 'standard') : undefined,
         jokerQuestionId: usedJoker ? (p.jokerQuestionFor[pl.id] ?? undefined) : undefined,
         jokerSuccess,
         points: scoreFor(question.points, correct, usedJoker, !!jokerSuccess),
@@ -130,7 +196,7 @@ export type GameAction =
   | { type: 'revealAll' }
   | { type: 'toggleCorrect'; playerId: string }
   | { type: 'setAllCorrect'; value: boolean }
-  | { type: 'toggleJokerPlayer'; playerId: string }
+  | { type: 'toggleJokerPlayer'; playerId: string; jokerType?: JokerType }
   | { type: 'chooseJokerQuestion'; playerId: string; jokerQuestionId: string | null }
   | { type: 'jokerResult'; success: boolean }
   | { type: 'adjustScore'; playerId: string; delta: number }
@@ -158,13 +224,24 @@ function advance(g: GameState): GameProgress {
         return { ...p, phase: 'jokerSelect', jokerPlayers: [] };
       }
       return finishRound(q, p);
+    case 'specialAward':
+      return { ...p, phase: 'question' };
     case 'jokerSelect': {
       if (p.jokerPlayers.length === 0) return finishRound(q, p);
       const jokerQuestionFor: Record<string, string | null> = {};
+      const typeFor = p.jokerTypeFor ?? {};
+      const specialTaken = [...(p.usedSpecialQuestionIds ?? [])];
       const players = p.players.map((pl) => {
         if (!p.jokerPlayers.includes(pl.id)) return pl;
-        jokerQuestionFor[pl.id] = nextJokerQuestionId(pl);
-        const token = availableTokens(pl)[0];
+        const type = typeFor[pl.id] ?? 'standard';
+        if (type === 'special') {
+          const id = nextSpecialQuestionId(g.set, specialTaken);
+          if (id) specialTaken.push(id);
+          jokerQuestionFor[pl.id] = id;
+        } else {
+          jokerQuestionFor[pl.id] = nextJokerQuestionId(pl);
+        }
+        const token = availableTokens(pl, type)[0] ?? availableTokens(pl)[0];
         return {
           ...pl,
           tokens: pl.tokens.map((t) => (t.id === token.id ? { ...t, usedOnQuestionId: q.id } : t)),
@@ -193,8 +270,12 @@ function advance(g: GameState): GameProgress {
       return { ...p, phase: 'jokerAnswer' };
     }
     case 'roundSummary': {
-      if (p.qIndex + 1 >= g.set.questions.length) return { ...p, phase: 'final' };
-      return freshRound({ ...p, qIndex: p.qIndex + 1 });
+      const nextIndex = p.qIndex + 1;
+      if (nextIndex >= g.set.questions.length) return { ...p, phase: 'final' };
+      const next = freshRound({ ...p, qIndex: nextIndex });
+      const awardAt = specialAwardIndex(g.set);
+      if (awardAt >= 0 && !p.specialAwarded && nextIndex >= awardAt) return awardSpecial(next, g.set);
+      return next;
     }
     default:
       return p;
@@ -220,14 +301,32 @@ function step(g: GameState, a: GameAction): GameProgress {
         correct: Object.fromEntries(p.players.map((pl) => [pl.id, a.value])),
       };
     case 'toggleJokerPlayer': {
+      // Chaque clic passe au type de joker suivant que le joueur possède :
+      // aucun → joker → joker spécial → aucun.
       if (p.phase !== 'jokerSelect') return p;
       const pl = p.players.find((x) => x.id === a.playerId);
       if (!pl) return p;
-      if (p.jokerPlayers.includes(a.playerId)) {
-        return { ...p, jokerPlayers: p.jokerPlayers.filter((id) => id !== a.playerId) };
+      const owned = JOKER_TYPES.filter((t) => availableTokens(pl, t).length > 0);
+      const typeFor = p.jokerTypeFor ?? {};
+      const selected = p.jokerPlayers.includes(a.playerId);
+      const current = selected ? (typeFor[a.playerId] ?? 'standard') : null;
+      const nextType = a.jokerType
+        ? a.jokerType === current
+          ? null
+          : a.jokerType
+        : current === null
+          ? owned[0]
+          : owned[owned.indexOf(current) + 1];
+      if (!nextType || !owned.includes(nextType)) {
+        if (!selected) return p;
+        const { [a.playerId]: _removed, ...rest } = typeFor;
+        return { ...p, jokerPlayers: p.jokerPlayers.filter((id) => id !== a.playerId), jokerTypeFor: rest };
       }
-      if (availableTokens(pl).length === 0) return p;
-      return { ...p, jokerPlayers: [...p.jokerPlayers, a.playerId] };
+      return {
+        ...p,
+        jokerPlayers: selected ? p.jokerPlayers : [...p.jokerPlayers, a.playerId],
+        jokerTypeFor: { ...typeFor, [a.playerId]: nextType },
+      };
     }
     case 'chooseJokerQuestion':
       if (p.phase !== 'jokerIntro') return p;
@@ -236,14 +335,19 @@ function step(g: GameState, a: GameAction): GameProgress {
       if (p.phase !== 'jokerAnswer') return p;
       const pid = p.jokerPlayers[p.jokerCursor];
       const jqId = p.jokerQuestionFor[pid];
+      const special = p.jokerTypeFor?.[pid] === 'special';
       const players = p.players.map((pl) =>
-        pl.id === pid && jqId
+        pl.id === pid && jqId && !special
           ? { ...pl, usedJokerQuestionIds: [...pl.usedJokerQuestionIds, jqId] }
           : pl,
       );
       const next: GameProgress = {
         ...p,
         players,
+        usedSpecialQuestionIds:
+          special && jqId
+            ? [...(p.usedSpecialQuestionIds ?? []), jqId]
+            : (p.usedSpecialQuestionIds ?? []),
         jokerSuccess: { ...p.jokerSuccess, [pid]: a.success },
       };
       if (p.jokerCursor + 1 < p.jokerPlayers.length) {

@@ -6,6 +6,7 @@ import type {
   PlayerProfile,
   Question,
   QuestionSet,
+  SpecialJokerConfig,
 } from './types';
 import { uid } from './utils';
 
@@ -87,11 +88,23 @@ export function parseSet(data: unknown): QuestionSet {
       categoryId: categories.some((c) => c.id === catId) ? catId : undefined,
     };
   });
+  const sj = raw.specialJoker as Obj | undefined;
+  const specialJoker: SpecialJokerConfig | undefined =
+    sj && typeof sj === 'object'
+      ? {
+          enabled: sj.enabled !== false,
+          theme: str(sj.theme),
+          questionsBeforeEnd: Math.max(1, num(sj.questionsBeforeEnd, 5)),
+          count: Math.max(0, num(sj.count, 1)),
+          questions: arr(sj.questions).map((j) => parseChoiceQuestion(j as Obj)),
+        }
+      : undefined;
   return {
     id: uid(),
     title: str(raw.title, 'Suite importée'),
     categories,
     questions,
+    ...(specialJoker ? { specialJoker } : {}),
     updatedAt: Date.now(),
   };
 }

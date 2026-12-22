@@ -10,7 +10,7 @@ interface Props {
   showAnswer: boolean;
   /** Bandeau au-dessus de la question (numéro, points, joueur du joker…). */
   header?: ReactNode;
-  variant?: 'normal' | 'joker';
+  variant?: 'normal' | 'joker' | 'special';
   compact?: boolean;
 }
 
@@ -24,7 +24,8 @@ export default function QuestionStage({
   variant = 'normal',
   compact,
 }: Props) {
-  const accent = variant === 'joker' ? '#b5179e' : (category?.color ?? '#f5b301');
+  const accent =
+    variant === 'joker' ? '#b5179e' : variant === 'special' ? '#2ec4b6' : (category?.color ?? '#f5b301');
   const style = {
     '--accent': accent,
     '--q-font': category?.font,

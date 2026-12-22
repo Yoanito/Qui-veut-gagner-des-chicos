@@ -3,6 +3,7 @@ import type { Screen } from '../App';
 import ChoiceQuestionForm from '../components/ChoiceQuestionForm';
 import ImageField from '../components/ImageField';
 import PreviewOverlay from '../components/PreviewOverlay';
+import SpecialJokerEditor from '../components/SpecialJokerEditor';
 import { exportSet, FONT_OPTIONS, parseSet } from '../storage';
 import type { Category, Question, QuestionSet } from '../types';
 import { downloadJson, pickJson, slugify, uid } from '../utils';
@@ -239,6 +240,11 @@ export default function QuestionEditor({ sets, setSets, initialSetId, go }: Prop
                   + Catégorie
                 </button>
               </section>
+
+              <SpecialJokerEditor
+                set={set}
+                onChange={(specialJoker) => update((s) => ({ ...s, specialJoker }))}
+              />
 
               <section className="panel">
                 <h3>Questions</h3>

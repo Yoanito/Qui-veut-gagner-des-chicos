@@ -49,6 +49,16 @@ export default function Setup({
     }
   }
 
+  const sj = set?.specialJoker;
+  if (sj?.enabled && chosen.length > 0) {
+    const needed = chosen.length * sj.count;
+    if (sj.questions.length < needed) {
+      warnings.push(
+        `Joker spécial : ${sj.questions.length} question(s) en réserve pour ${needed} jokers spéciaux possibles (les manquants se feront à l'oral).`,
+      );
+    }
+  }
+
   const canStart = !!set && set.questions.length > 0 && chosen.length > 0;
 
   return (
