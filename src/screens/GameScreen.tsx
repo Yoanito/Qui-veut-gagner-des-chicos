@@ -267,13 +267,17 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
     }
   } else if (p.phase === 'roundSummary') {
     const round = p.history[p.history.length - 1];
+    const summaryCols = p.players.length > 6 ? 2 : 1;
     center = (
       <div className="summary">
         <h2 className="panel-title">
           Résultats de la question {p.qIndex + 1}{' '}
           <span className="points-badge">{plural(q.points, 'point')}</span>
         </h2>
-        <div className="summary-list">
+        <div
+          className="summary-list"
+          style={{ '--cols': summaryCols, '--rows': Math.ceil(p.players.length / summaryCols) } as CSSProperties}
+        >
           {round?.results.map((r) => {
             const pl = p.players.find((x) => x.id === r.playerId)!;
             let detail = r.correct ? 'Juste' : 'Faux';
@@ -287,8 +291,10 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
                 style={{ '--pc': pl.color } as CSSProperties}
               >
                 <span className="pcard-emoji">{pl.emoji}</span>
-                <span className="summary-name">{pl.name}</span>
-                <span className="summary-detail">{detail}</span>
+                <span className="summary-who">
+                  <span className="summary-name">{pl.name}</span>
+                  <span className="summary-detail">{detail}</span>
+                </span>
                 <span className="summary-points">{r.points > 0 ? `+${r.points}` : '0'}</span>
                 <span className="summary-total">{hideScores ? '•••' : pl.score}</span>
               </div>
@@ -301,10 +307,13 @@ export default function GameScreen({ game, dispatch, onQuit, onClose }: Props) {
   }
 
   return (
-    <div className="game stage-bg">
+    <div className={`game stage-bg ${p.players.length > 8 ? 'dense' : ''}`}>
       <div className="game-center">{center}</div>
 
-      {p.phase !== 'final' && !hideScores && <ScoreStrip players={p.players} phase={p.phase} />}
+      {/* Bandeau des scores masqué là où l'écran affiche déjà chaque joueur. */}
+      {!['final', 'grading', 'jokerSelect', 'roundSummary', 'specialAward'].includes(p.phase) && !hideScores && (
+        <ScoreStrip players={p.players} phase={p.phase} />
+      )}
 
       <div className="host-bar">
         <button
@@ -486,7 +495,10 @@ function FinalRanking({ players }: { players: GamePlayer[] }) {
         ))}
       </div>
       {ranks.length > 3 && (
-        <ol className="final-rest">
+        <ol
+          className={`final-rest ${ranks.length > 8 ? 'two-cols' : ''}`}
+          style={{ '--rows': Math.ceil((ranks.length - 3) / 2) } as CSSProperties}
+        >
           {ranks.slice(3).map(({ player, rank }) => (
             <li key={player.id}>
               <span className="final-rank">{rank}.</span> {player.emoji} {player.name}
