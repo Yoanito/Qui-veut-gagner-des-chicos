@@ -23,6 +23,25 @@ Une fois `npm install` fait, **aucune connexion internet n'est nécessaire** pen
 Autres commandes : `npm test` (tests des règles de score), `npm run build` (version optimisée dans `dist/`,
 servie avec `npm run preview`).
 
+## Version autonome pour un autre PC (un seul fichier)
+
+Pour jouer sur un PC Windows qui n'a ni Node.js ni VS Code :
+
+```bash
+npm run standalone
+```
+
+Cela crée un dossier `standalone/` contenant :
+- `qui-veut-gagner-des-chicos.html` : **toute l'application dans un seul fichier**, qui s'ouvre par double-clic
+  dans Edge ou Chrome, sans installation ni internet ;
+- `LISEZ-MOI.txt` : la marche à suivre sur l'autre PC ;
+- les JSON d'exemple (et le dossier `images/` si vous utilisez des images par chemin).
+
+Copiez ce dossier sur une clé USB avec vos JSON de questions et de joueurs (exportés depuis votre PC). Sur l'autre PC :
+double-clic sur le fichier HTML, puis « Importer un JSON » dans l'éditeur de questions et dans Joueurs & jokers.
+La sauvegarde automatique et le bouton « Reprendre » fonctionnent aussi dans cette version (tant qu'on rouvre le même
+fichier avec le même navigateur).
+
 ## Déroulé d'une partie
 
 1. **Nouvelle partie** : choisir la suite de questions, cocher les joueurs présents (l'ordre de clic donne l'ordre de

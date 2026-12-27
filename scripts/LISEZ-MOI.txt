@@ -1,0 +1,21 @@
+QUI VEUT GAGNER DES CHICOS ? - version autonome
+================================================
+
+Rien à installer. Il suffit d'un PC Windows avec Microsoft Edge ou Google Chrome
+(Edge est présent sur tous les Windows 10 et 11).
+
+1. Double-cliquer sur « qui-veut-gagner-des-chicos.html ».
+   Si le fichier s'ouvre dans un autre programme : clic droit > Ouvrir avec > Microsoft Edge.
+2. Charger vos données :
+   - Éditeur de questions > « Importer un JSON » > choisir votre fichier de questions ;
+   - Joueurs & jokers > « Importer un JSON » > choisir votre fichier de joueurs.
+3. Nouvelle partie, choisir la suite et les joueurs, lancer, puis touche F pour le plein écran.
+
+Bon à savoir
+- Aucune connexion internet n'est nécessaire.
+- La partie est sauvegardée en continu dans le navigateur de ce PC : en cas de fermeture,
+  rouvrez le même fichier avec le même navigateur et cliquez sur « Reprendre ».
+- Les modifications faites sur place restent dans ce navigateur : pensez à « Exporter en JSON »
+  pour les récupérer sur une clé USB.
+- Les images ajoutées avec « Choisir… » sont incluses dans le JSON. Celles indiquées par un
+  chemin (images/xxx.jpg) doivent être dans un dossier « images » à côté du fichier HTML.
