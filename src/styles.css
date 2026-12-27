@@ -255,8 +255,8 @@ input[type='color'] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.5rem;
-  padding: 2rem;
+  gap: 4vh;
+  padding: 3vh 2rem;
   height: 100%;
 }
 
@@ -280,44 +280,28 @@ input[type='color'] {
   }
 }
 
-.logo-ring {
-  position: relative;
-  width: min(62vh, 80vw);
+.home-logo {
+  z-index: 1;
+}
+.home.has-game .home-logo-img {
+  width: min(40vh, 80vw);
+}
+.home-logo-img {
+  display: block;
+  width: min(52vh, 80vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  background: radial-gradient(circle, #1a2a9a 0%, #0a1050 60%, #050a2e 100%);
-  border: 6px solid var(--gold);
+  object-fit: cover;
   box-shadow:
-    0 0 0 10px rgba(245, 179, 1, 0.15),
-    0 0 60px rgba(245, 179, 1, 0.45),
-    inset 0 0 60px rgba(0, 0, 0, 0.6);
+    0 0 0 6px rgba(245, 179, 1, 0.25),
+    0 0 70px rgba(120, 90, 255, 0.55);
+  animation: logo-in 0.9s ease-out;
 }
-.logo-ring h1 {
-  margin: 0;
-  font-size: min(5.5vh, 7vw);
-  line-height: 1.1;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-shadow: 0 3px 0 #000;
-}
-.logo-ring h1 span {
-  display: inline-block;
-  margin-top: 0.3em;
-  font-size: 1.35em;
-  color: var(--gold);
-  font-family: Georgia, serif;
-  font-style: italic;
-  text-transform: none;
-}
-.logo-star {
-  position: absolute;
-  top: 8%;
-  font-size: min(6vh, 8vw);
-  color: var(--gold);
-  text-shadow: 0 0 20px var(--gold);
+@keyframes logo-in {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
 }
 
 .home-menu {

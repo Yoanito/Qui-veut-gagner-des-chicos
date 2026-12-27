@@ -1,4 +1,5 @@
 import type { Screen } from '../App';
+import logo from '../assets/logo.jpg';
 import type { GameState } from '../types';
 
 interface Props {
@@ -10,17 +11,10 @@ interface Props {
 export default function Home({ game, go, onDiscardGame }: Props) {
   const running = game && game.progress.phase !== 'final';
   return (
-    <div className="home stage-bg">
+    <div className={`home stage-bg ${game ? 'has-game' : ''}`}>
       <div className="snow" aria-hidden />
       <div className="home-logo">
-        <div className="logo-ring">
-          <span className="logo-star">★</span>
-          <h1>
-            Qui veut gagner
-            <br />
-            <span>des chicos ?</span>
-          </h1>
-        </div>
+        <img className="home-logo-img" src={logo} alt="Qui veut gagner des chicos ?" />
       </div>
 
       <div className="home-menu">
